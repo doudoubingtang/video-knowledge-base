@@ -1,0 +1,6 @@
+[submodule "common/common-util"]
+	path = common/common-util
+	url =
+[submodule "common/common-spring-boot-starter"]
+	path = common/common-spring-boot-starter
+	url =

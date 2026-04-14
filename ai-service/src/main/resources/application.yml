@@ -1,0 +1,28 @@
+spring:
+  redis:
+    host: 127.0.0.1
+    port: 6379
+    database: 2
+  rabbitmq:
+    host: 127.0.0.1
+    port: 5672
+    username: admin
+    password: admin123
+    listener:
+      simple:
+        acknowledge-mode: manual
+
+  # AI 配置
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:your-api-key}
+      base-url: ${OPENAI_BASE_URL:https://api.openai.com}
+      model: gpt-4
+    asr:
+      app-id: ${ASR_APP_ID:}
+      api-key: ${ASR_API_KEY:}
+      api-secret: ${ASR_API_SECRET:}
+
+logging:
+  level:
+    com.vkb: DEBUG

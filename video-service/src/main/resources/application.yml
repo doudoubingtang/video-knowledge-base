@@ -1,0 +1,25 @@
+spring:
+  redis:
+    host: 127.0.0.1
+    port: 6379
+    database: 1
+  rabbitmq:
+    host: 127.0.0.1
+    port: 5672
+    username: admin
+    password: admin123
+    listener:
+      simple:
+        acknowledge-mode: manual
+        prefetch: 10
+
+  # MinIO 配置
+  minio:
+    endpoint: http://127.0.0.1:9000
+    access-key: minioadmin
+    secret-key: minioadmin
+    bucket-name: vkb-video
+
+logging:
+  level:
+    com.vkb: DEBUG

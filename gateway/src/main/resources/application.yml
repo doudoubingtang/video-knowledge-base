@@ -1,0 +1,74 @@
+spring:
+  cloud:
+    gateway:
+      routes:
+        # 用户服务
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/api/v1/user/**
+          filters:
+            - StripPrefix=2
+
+        # 视频服务
+        - id: video-service
+          uri: lb://video-service
+          predicates:
+            - Path=/api/v1/video/**
+          filters:
+            - StripPrefix=2
+
+        # AI 服务
+        - id: ai-service
+          uri: lb://ai-service
+          predicates:
+            - Path=/api/v1/ai/**
+          filters:
+            - StripPrefix=2
+
+        # 知识库服务
+        - id: knowledge-service
+          uri: lb://knowledge-service
+          predicates:
+            - Path=/api/v1/knowledge/**
+          filters:
+            - StripPrefix=2
+
+        # 认证服务（无需鉴权）
+        - id: auth-service
+          uri: lb://user-service
+          predicates:
+            - Path=/api/v1/auth/**
+          filters:
+            - StripPrefix=2
+
+      # 全局跨域配置
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+            allowCredentials: true
+            maxAge: 3600
+
+      # 默认过滤器
+      default-filters:
+        - name: RequestSize
+          args:
+            maxSize: 500M
+
+  redis:
+    host: 127.0.0.1
+    port: 6379
+
+# 日志配置
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    com.vkb: DEBUG

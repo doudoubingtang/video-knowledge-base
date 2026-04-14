@@ -1,0 +1,121 @@
+version: '3.8'
+
+services:
+  # Nacos 注册中心
+  nacos:
+    image: nacos/nacos-server:v2.2.3
+    container_name: vkb-nacos
+    environment:
+      MODE: standalone
+      JVM_XMS: 512m
+      JVM_XMX: 512m
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+    volumes:
+      - ./data/nacos:/home/nacos/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8848/nacos/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # MySQL
+  mysql:
+    image: mysql:8.0
+    container_name: vkb-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+      MYSQL_DATABASE: vkb
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./data/mysql:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    command: --default-authentication-plugin=mysql_native_password
+
+  # Redis
+  redis:
+    image: redis:7-alpine
+    container_name: vkb-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./data/redis:/data
+    command: redis-server --appendonly yes
+
+  # RabbitMQ
+  rabbitmq:
+    image: rabbitmq:3.12-management-alpine
+    container_name: vkb-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin123
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - ./data/rabbitmq:/var/lib/rabbitmq
+
+  # Elasticsearch
+  elasticsearch:
+    image: elasticsearch:8.11.0
+    container_name: vkb-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    volumes:
+      - ./data/elasticsearch:/usr/share/elasticsearch/data
+
+  # Kibana (ES 可视化)
+  kibana:
+    image: kibana:8.11.0
+    container_name: vkb-kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "5601:5601"
+    depends_on:
+      - elasticsearch
+
+  # Sentinel 控制台
+  sentinel:
+    image: bladex/sentinel-dashboard:latest
+    container_name: vkb-sentinel
+    environment:
+      JAVA_OPTS: -Dserver.port=8858
+    ports:
+      - "8858:8858"
+    volumes:
+      - ./data/sentinel:/root/sentinel-data
+
+  # SkyWalking OAP
+  skywalking-oap:
+    image: apache/skywalking-oap-server:9.5.0
+    container_name: vkb-skywalking
+    environment:
+      SW_STORAGE: elasticsearch
+      SW_STORAGE_ES_HOSTS: elasticsearch:9200
+    ports:
+      - "11800:11800" # gRPC
+      - "12800:12800" # REST
+    depends_on:
+      - elasticsearch
+
+  # SkyWalking UI
+  skywalking-ui:
+    image: apache/skywalking-ui:9.5.0
+    container_name: vkb-skywalking-ui
+    environment:
+      SW_OAP_ADDRESS: skywalking-oap:12800
+    ports:
+      - "8088:8088"
+    depends_on:
+      - skywalking-oap
+
+volumes:
+  data:
